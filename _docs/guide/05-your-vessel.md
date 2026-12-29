@@ -220,6 +220,27 @@ includes:
   - local/uuw/mvp/calibrations.yaml
 ```
 
+The standard templates take a few network variables, most of them
+optional:
+
+* `raw_udp_port` is the port the front-line loggers send to and
+  `parse_data` reads from. You have to set it.
+* `udp_destination` is where they send it. It defaults to broadcast,
+  `255.255.255.255`.
+* `raw_udp_reuseport` (default `true`) lets other readers share
+  `parse_data`'s port, so you can watch the stream with `listen
+  --udp_reuseport` (see the
+  [snooping sidebar]({{ "/guide/running-system/#sidebar-advanced-data-snooping" | relative_url }})).
+* `udp_reuseport` (default `false`) does the same for a logger made
+  from `udp_logger_template`, on its instrument's own port. It's off
+  by default because an instrument may send unicast, and then `listen`
+  could take its data from the logger.
+
+Broadcast reaches every machine on the subnet. If two OpenRVDAS
+installations share one, such as a production machine and a test
+machine, give them different `raw_udp_port`s. Otherwise each will
+parse the other's data.
+
 Before loading any definition, run it through the validator:
 
 ```

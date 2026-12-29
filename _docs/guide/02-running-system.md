@@ -168,14 +168,32 @@ OpenRVDAS user with the
   show you that stream, every instrument interleaved:
 
   ```
-  listen --udp 6224 --write_file -
+  sudo -u rvdas listen --udp_reuseport --udp 6224
   ```
 
-  One catch: only one process can be bound to the port at a time per machine, and
-  in any active mode the `parse_data` logger already is. To listen in, you either need to temporarily set
-  `parse_data` to `off` in the console prior to listening, or listen from a different machine on the same network. While `parse_data` is off, raw
-  logging will continue untouched, but the displays and database will stop
-  updating — remember to set it back when you're done.
+  In any active mode the `parse_data` logger is already reading that
+  port. `--udp_reuseport` lets `listen` share it, so parsing, the
+  displays and the database carry on while you watch. The `sudo -u
+  rvdas` is for Linux, where both readers must run as the same user;
+  use whichever user OpenRVDAS runs as.
+
+  At startup `listen` prints a warning about unicast; that's expected.
+  Sharing is safe because the loggers broadcast: every socket on the
+  port gets its own copy of each packet. A packet sent to a single
+  address (unicast) goes to only one socket, so `listen` can end up
+  with all of an instrument's data and `parse_data` with none of it,
+  until `listen` exits. Cruise definitions built on the standard
+  logger templates broadcast unless `udp_destination` says otherwise,
+  as do the sample cruise's.
+
+  The other reader has to agree to share. `parse_data` does if it was
+  made from the standard `parse_data_logger_template`, which is the
+  usual case. If `listen` instead stops with `Address already in use`,
+  or your loggers send unicast, fall back on the old method: set
+  `parse_data` to `off` in the console while you listen, or listen
+  from another machine on the same network. Raw logging continues
+  while `parse_data` is off, but the displays and database stop
+  updating, so remember to set it back.
 
   Note that different vessels may be configured to broadcast on different UDP ports, and some may use a different port for each logger; use the web console to open the logger you want to listen to and look for the port listed in its UDPWriter to be sure
 
@@ -184,14 +202,17 @@ OpenRVDAS user with the
   about, optionally using wildcards:
 
   ```
-  listen --cached_data S330\*,Gyr1HeadingTrue \
-    --transform_to_json
+  listen --cached_data S330\*,Gyr1HeadingTrue
   ```
 
   Nothing needs stopping — the cached data server is built for many
   subscribers — and each new value prints as it arrives. Use the
   parsed field names, the same ones the displays use; `fields@host:port`
   reaches a server on another machine.
+
+  Each record prints as one line of JSON, which keeps it easy to pipe
+  or save. To read it by eye, add `--transform_to_json_pretty` for an
+  indented version.
 
 # Where the Data Ends Up
 

@@ -179,13 +179,16 @@ one-line `listen` command or less:
   stream to give, and with the `gyr1` logger running, the two of you
   would each get fragments of it
 * the UDP broadcast — every instrument's records interleaved:
-  `listen --udp 6224 --write_file -`. Only one process can bind the
-  port, and in any active mode the `parse_data` logger already has
-  it, so set `parse_data` to `off` in the console first (and back
-  afterwards)
+  `listen --udp_reuseport --udp 6224`. The `parse_data` logger is
+  already reading that port, and `--udp_reuseport` lets the two of you
+  share it (on Linux, run `listen` as the same user as the loggers).
+  It prints a warning at startup; see the
+  [snooping sidebar]({{ "/guide/running-system/#sidebar-advanced-data-snooping" | relative_url }})
+  for why it's safe here
 * the parsed values, by name, from the cached data server — nothing
   needs stopping, since the server is built for many subscribers:
-  `listen --cached_data Gyr1HeadingTrue --write_file -`
+  `listen --cached_data Gyr1HeadingTrue`, one record per line of JSON
+  (add `--transform_to_json_pretty` to make it easier to read)
 * the file on disk: `tail -f /var/tmp/log/gyr1/raw/NBP1406_gyr1-<date>`
 * the parsed values, as a display: with the system in a parsing mode,
   open `http://openrvdas/display/nbp_dashboard.html` and watch the
