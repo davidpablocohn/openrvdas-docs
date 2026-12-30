@@ -321,9 +321,14 @@ Run it with no arguments for an interactive `command?` prompt, where
 * for reloading the definition from a script after changing a
   calibration file, so the loggers pick up the new values.
 
-`lmcmd` works with the Django console's database, and with the SQLite
-one (`--database sqlite`). With the React console, use its API
-instead.
+`lmcmd` works with the Django console's database by default. For the
+React console's, add `--database fastapi`; for the SQLite one,
+`--database sqlite`. Whichever database it uses, run it as the
+OpenRVDAS user, so that it can write to it:
+
+```
+sudo -u rvdas lmcmd --database fastapi get_active_mode
+```
 
 **The REST API** lets other programs control the logger manager.
 The Django console provides endpoints such as
