@@ -436,7 +436,7 @@ writers:
   - class: LoggerManagerWriter
     module: logger.writers.logger_manager_writer
     kwargs:
-      database: django
+      database: django    # or fastapi, for the React console
       allowed_prefixes:
         - 'set_active_mode '
         - 'sleep '
@@ -514,9 +514,11 @@ Two requirements:
   ```
 
 * The `LoggerManagerWriter` reaches the logger manager through its
-  database, and as of v2.7.0 it can use the Django, SQLite or
-  in-memory one, but not the React console's. On a system running the
-  React console, the writer can't deliver its commands.
+  database, so its `database` must name the one the logger manager
+  uses: `django` for the Django console, as in the example, or
+  `fastapi` for the React console. With the wrong one, the commands
+  don't arrive. Using `django` on a system running the React console
+  fails with `Django tables do not appear to be initialized`.
 
 Note that the configuration names a `module:` for the
 `GeofenceTransform` and the `LoggerManagerWriter`. `listen` doesn't
