@@ -240,10 +240,24 @@ the one to look at.
 gets nothing.** A firewall is dropping the UDP broadcast. The data
 ports, 6221 to 6226 by convention, must be open on both machines. See
 [Standard Installation]({{ "/guide/installation/#standard-installation" | relative_url }}).
-If you're running `listen --udp` on the logging machine itself and
-get `Address already in use`, that's a different problem: a running
-logger already has the port. See the
-[snooping sidebar]({{ "/guide/running-system/#sidebar-advanced-data-snooping" | relative_url }}).
+
+**`listen --udp` on the logging machine says `Address already in
+use`.** A running logger already has the port, and the two can't
+share it. There are three usual reasons:
+
+* `listen` was run without `--udp_reuseport`.
+* The logger holding the port doesn't share it. A `parse_data` logger
+  made from the standard template shares unless the cruise definition
+  sets `raw_udp_reuseport: false`. A logger made from
+  `udp_logger_template` shares only with `udp_reuseport: true`. A
+  hand-written configuration needs `reuseport: true` in its
+  `UDPReader` kwargs.
+* On Linux, `listen` is running as a different user from the logger.
+  Run it as the OpenRVDAS user: `sudo -u rvdas listen ...`.
+
+See the
+[snooping sidebar]({{ "/guide/running-system/#sidebar-advanced-data-snooping" | relative_url }})
+for when sharing is safe.
 
 **A logger alternates between yellow and red.** It's crashing in a
 loop. Supervisor keeps restarting it, and after enough failures gives
